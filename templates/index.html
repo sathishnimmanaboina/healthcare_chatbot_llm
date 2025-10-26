@@ -1,0 +1,319 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>RAG Health Assistant — Demo</title>
+
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <!-- Simple CSS UI (no external libs required) -->
+  <style>
+    :root{
+      --bg:#f3f6f9; --card:#ffffff; --accent:#0b76ff; --muted:#6b7280;
+    }
+    [data-theme="dark"]{
+      --bg:#0f1724; --card:#0b1220; --accent:#4f9cff; --muted:#9aa4b2;
+    }
+
+    body{background:var(--bg); font-family:Inter,system-ui,Segoe UI,Arial; margin:0; padding:24px;}
+    .wrap{max-width:920px; margin:0 auto; display:grid; gap:20px; grid-template-columns: 1fr 380px;}
+    header{grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:12px}
+    h1{font-size:20px; margin:0}
+    .small{color:var(--muted); font-size:13px}
+    .card{background:var(--card); padding:18px; border-radius:12px; box-shadow:0 6px 18px rgba(2,6,23,0.06);}
+    .controls{display:flex; gap:8px; align-items:center}
+    .input, textarea{width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(15,23,36,0.06); font-size:15px; background:transparent}
+    button{padding:10px 14px; border-radius:8px; border:none; background:var(--accent); color:white; cursor:pointer}
+    button.secondary{background:transparent; color:var(--accent); border:1px solid rgba(11,118,255,0.12)}
+    .row{display:flex; gap:12px}
+    .response{background:linear-gradient(180deg, rgba(3,102,214,0.03), transparent); padding:12px; border-radius:8px; margin-top:10px; white-space:pre-wrap}
+    .muted{color:var(--muted); font-size:13px}
+    .mic{width:40px; height:40px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font-weight:700; cursor:pointer; border:1px solid rgba(15,23,36,0.06)}
+    .mic.recording{background:#ffecec; border-color:#ff6b6b}
+    .chat-history{max-height:320px; overflow:auto; display:flex; flex-direction:column; gap:8px; padding-top:10px}
+    .chat-msg{padding:8px 12px; border-radius:8px; background:rgba(11,118,255,0.06)}
+    .chat-user{align-self:flex-end; background:rgba(0,0,0,0.06)}
+    .toggle{cursor:pointer; padding:6px 10px; border-radius:8px; background:transparent; border:1px solid rgba(15,23,36,0.06)}
+    footer{grid-column:1/-1; text-align:center; color:var(--muted); font-size:13px; margin-top:6px}
+    @media (max-width:880px){ .wrap{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+
+<div class="wrap" id="app" data-theme="light">
+
+  <header>
+    <div>
+      <h1>🩺 RAG Health Assistant</h1>
+      <div class="small">LangChain + Groq + FAISS • Local corpus + medicines.csv</div>
+    </div>
+
+    <div class="controls">
+      <button id="darkToggle" class="toggle">Dark</button>
+      <button id="speakToggle" class="toggle">Speak: On</button>
+    </div>
+  </header>
+
+  <!-- Left: Main chat & medicine -->
+  <div>
+
+    <!-- ASK CARD -->
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px">
+        <div>
+          <strong>💬 Ask Health Assistant</strong>
+          <div class="muted">Ask questions about diseases, hospital, procedures (uses RAG corpus)</div>
+        </div>
+      </div>
+
+      <form id="askForm" style="margin-top:12px">
+        <div class="row">
+          <input id="question" class="input" type="text" placeholder="Ex: What are the symptoms of pneumonia?" required />
+          <div style="display:flex;flex-direction:column; gap:8px;">
+            <button type="submit">Ask</button>
+            <div id="micAsk" class="mic" title="Voice input (Ask)">🎤</div>
+          </div>
+        </div>
+      </form>
+
+      <div class="chat-history" id="chatHistory"></div>
+
+    </div>
+
+    <!-- MEDICINE CARD -->
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex; align-items:center; justify-content:space-between">
+        <div>
+          <strong>💊 Medicine Suggestion</strong>
+          <div class="muted">Type a disease (e.g. "cold") and get suggestions from medicines.csv</div>
+        </div>
+      </div>
+
+      <form id="medicineForm" style="margin-top:12px">
+        <div class="row">
+          <input id="diseaseInput" class="input" type="text" placeholder="e.g. cold, fever, cough" required />
+          <div style="display:flex;flex-direction:column; gap:8px;">
+            <button type="submit" class="">Suggest</button>
+            <div id="micMed" class="mic" title="Voice input (Medicine)">🎤</div>
+          </div>
+        </div>
+      </form>
+
+      <div id="medicineResponse" class="response" style="margin-top:12px">No suggestions yet.</div>
+    </div>
+
+  </div>
+
+  <!-- Right: quick info & controls -->
+  <aside>
+    <div class="card">
+      <strong>Quick Controls</strong>
+      <div style="margin-top:8px" class="muted">Use voice for fast demo; toggle speech for spoken responses.</div>
+
+      <hr style="margin:12px 0">
+
+      <div style="display:flex; gap:8px; margin-bottom:8px">
+        <button id="clearHistory" class="secondary button">Clear Chat</button>
+      </div>
+
+      <div style="margin-top:8px">
+        <strong>Demo examples</strong>
+        <ul style="padding-left:16px; margin-top:8px">
+          <li class="muted">Ask: "Who is the owner of Mediview Multi-Speciality Hospital?"</li>
+          <li class="muted">Ask: "Symptoms of pneumonia"</li>
+          <li class="muted">Medicine: "cold" → suggestions</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <strong>Notes</strong>
+      <div class="muted" style="margin-top:8px">1) Voice uses browser APIs (Chrome/Edge best). 2) Spoken responses can be toggled.</div>
+    </div>
+  </aside>
+
+  <footer>Demo-ready: use the mic icons for voice input. If mic not allowed, type your input.</footer>
+</div>
+
+<script>
+/* ===============================
+   Client-side JS: voice + UI
+   =============================== */
+
+const speakEnabledEl = document.getElementById('speakToggle');
+const darkToggle = document.getElementById('darkToggle');
+const appEl = document.getElementById('app');
+
+// toggle dark
+darkToggle.addEventListener('click', () => {
+  const t = appEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  appEl.setAttribute('data-theme', t);
+  darkToggle.innerText = (t==='dark') ? 'Light' : 'Dark';
+});
+
+// speech toggle
+let speakEnabled = true;
+speakEnabledEl.addEventListener('click', () => {
+  speakEnabled = !speakEnabled;
+  speakEnabledEl.innerText = speakEnabled ? 'Speak: On' : 'Speak: Off';
+});
+
+// helper: speak text (uses Web Speech API)
+function speakText(text) {
+  if (!speakEnabled) return;
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel(); // stop previous
+  const ut = new SpeechSynthesisUtterance(text);
+  ut.lang = 'en-US';
+  // optional voice selection:
+  // const voices = window.speechSynthesis.getVoices();
+  // ut.voice = voices.find(v=>v.lang.includes('en')) || null;
+  window.speechSynthesis.speak(ut);
+}
+
+// helper: append chat message
+const chatHistory = document.getElementById('chatHistory');
+function appendChat(user, text) {
+  const div = document.createElement('div');
+  div.className = 'chat-msg';
+  if (user === 'user') div.classList.add('chat-user');
+  div.innerHTML = `<strong>${user==='user'?'You':'Assistant'}:</strong><div style="margin-top:6px">${text}</div>`;
+  chatHistory.appendChild(div);
+  chatHistory.scrollTop = chatHistory.scrollHeight;
+}
+
+/* ---------------
+   ASK form
+   --------------- */
+const askForm = document.getElementById('askForm');
+askForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = document.getElementById('question').value.trim();
+  if (!q) return;
+  appendChat('user', q);
+  document.getElementById('question').value = '';
+  // show temporary
+  appendChat('assistant','Processing...');
+  // call server
+  const form = new FormData();
+  form.append('question', q);
+  try {
+    const res = await fetch('/ask', { method:'POST', body: form });
+    const data = await res.json();
+    // remove last "Processing..." msg
+    chatHistory.lastChild.remove();
+    if (data.error) {
+      appendChat('assistant', `<span style="color:red">${data.error}</span>`);
+      speakText(data.error);
+    } else {
+      // assistant text
+      const txt = data.response || String(data);
+      appendChat('assistant', txt);
+      speakText(txt);
+    }
+  } catch(err) {
+    chatHistory.lastChild.remove();
+    appendChat('assistant', `<span style="color:red">Request failed: ${err.message}</span>`);
+    speakText('Request failed');
+  }
+});
+
+/* --------------- 
+   MEDICINE form
+   --------------- */
+const medForm = document.getElementById('medicineForm');
+const medResponse = document.getElementById('medicineResponse');
+medForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const disease = document.getElementById('diseaseInput').value.trim();
+  if (!disease) return;
+  medResponse.innerHTML = 'Searching medicines...';
+  const form = new FormData();
+  form.append('disease', disease);
+  try {
+    const res = await fetch('/medicine', { method:'POST', body: form });
+    const data = await res.json();
+    if (data.error) {
+      medResponse.innerHTML = `<span style="color:red">${data.error}</span>`;
+      speakText(data.error);
+      return;
+    }
+    // Build readable text + HTML
+    let speakLines = [];
+    let html = '';
+    data.medicines.forEach((m, idx) => {
+      const mn = m.medicine_name || m.medicines || m.medicine || '-';
+      const cat = m.category || '-';
+      const notes = m.notes || '-';
+      html += `<div style="margin-bottom:10px; border-radius:8px; padding:8px; border:1px solid rgba(0,0,0,0.06)">
+                <b>${mn}</b> <span style="color:${cat? '#0b76ff':'#888'}">(${cat})</span><br>
+                <small class="muted">${notes}</small>
+               </div>`;
+      speakLines.push(`${mn}. ${notes}`);
+    });
+    medResponse.innerHTML = html || '<i>No suggestions</i>';
+    // speak a concise summary
+    if (speakLines.length) speakText('Suggested medicines: ' + speakLines.slice(0,3).join('; '));
+  } catch(err) {
+    medResponse.innerHTML = `<span style="color:red">Request failed: ${err.message}</span>`;
+    speakText('Request failed');
+  }
+});
+
+/* ---------------
+   Voice input (browser) handlers
+   --------------- */
+function startRecognition(onResult) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert('Voice input not supported in this browser. Use Chrome or Edge.');
+    return;
+  }
+  const rec = new SpeechRecognition();
+  rec.lang = 'en-US';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  rec.onstart = () => { /* UI hint */ };
+  rec.onerror = (e) => { console.error('Recognition error', e); alert('Voice error: '+e.error); };
+  rec.onresult = (evt) => {
+    const txt = evt.results[0][0].transcript;
+    onResult(txt);
+  };
+  rec.onend = () => { /* finished */ };
+  rec.start();
+}
+
+/* mic buttons */
+document.getElementById('micAsk').addEventListener('click', () => {
+  const el = document.getElementById('micAsk');
+  el.classList.add('recording');
+  startRecognition((txt) => {
+    el.classList.remove('recording');
+    document.getElementById('question').value = txt;
+    // auto-submit
+    askForm.requestSubmit();
+  });
+});
+document.getElementById('micMed').addEventListener('click', () => {
+  const el = document.getElementById('micMed');
+  el.classList.add('recording');
+  startRecognition((txt) => {
+    el.classList.remove('recording');
+    document.getElementById('diseaseInput').value = txt;
+    medForm.requestSubmit();
+  });
+});
+
+/* clear chat */
+document.getElementById('clearHistory').addEventListener('click', () => {
+  chatHistory.innerHTML = '';
+  medResponse.innerHTML = 'No suggestions yet.';
+  speakText('Chat cleared');
+});
+
+</script>
+
+</body>
+</html>
+

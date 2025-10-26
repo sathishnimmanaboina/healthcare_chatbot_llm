@@ -1,0 +1,54 @@
+disease,medicine_name,dosage,description
+cold,Paracetamol,500mg twice daily,Helps reduce fever and body pain caused by cold.
+cold,Cetrizine,10mg once daily,Antihistamine that relieves sneezing and runny nose.
+fever,Ibuprofen,400mg twice daily,Reduces inflammation and brings down fever.
+fever,Paracetamol,500mg every 6 hours,Effective for fever and mild pain.
+cough,Dextromethorphan,10ml thrice daily,Cough suppressant for dry cough.
+cough,Ambroxol,10ml thrice daily,Loosens mucus and eases productive cough.
+headache,Aspirin,300mg as needed,Relieves pain and reduces inflammation.
+headache,Paracetamol,500mg as needed,Common pain reliever for headaches.
+sore throat,Azithromycin,500mg once daily for 3 days,Antibiotic for bacterial throat infections.
+
+flu,Oseltamivir,75mg twice daily for 5 days,Antiviral for influenza infections.
+flu,Paracetamol,500mg as needed,Reduces fever and muscle pain during flu.
+stomach pain,Omeprazole,20mg once daily,Reduces acid and relieves stomach pain.
+stomach pain,Hyoscine Butylbromide,10mg thrice daily,Relieves abdominal cramps.
+acidity,Antacid Syrup,10ml after meals,Neutralizes excess stomach acid.
+acidity,Pantoprazole,40mg once daily before breakfast,Reduces stomach acid production.
+diarrhea,ORS Solution,200ml after every loose stool,Rehydrates body and restores electrolytes.
+
+constipation,Lactulose Syrup,15ml at bedtime,Softens stool and eases bowel movement.
+constipation,Isabgol,1 tablespoon with warm water at night,Natural fiber supplement for constipation.
+vomiting,Ondansetron,4mg thrice daily,Prevents nausea and vomiting.
+vomiting,Domperidone,10mg before meals,Improves stomach emptying and relieves vomiting.
+allergy,Loratadine,10mg once daily,Antihistamine for allergic reactions.
+allergy,Fexofenadine,120mg once daily,Reduces itching, rash, and sneezing.
+body pain,Diclofenac,50mg twice daily,Relieves body and muscle pain.
+body pain,Paracetamol,500mg as needed,Common painkiller for mild pain and fever.
+migraine,Sumatriptan,50mg at migraine onset,Relieves acute migraine attacks.
+migraine,Propranolol,40mg twice daily,Used for prevention of migraine headaches.
+diabetes,Metformin,500mg twice daily after meals,Controls blood sugar levels.
+diabetes,Glimepiride,2mg once daily before breakfast,Stimulates insulin release.
+hypertension,Amlodipine,5mg once daily,Lowers high blood pressure.
+hypertension,Telmisartan,40mg once daily,Relaxes blood vessels and controls BP.
+cholesterol,Atorvastatin,10mg once daily at bedtime,Lowers bad cholesterol levels.
+cholesterol,Rosuvastatin,10mg once daily,Prevents cholesterol buildup in arteries.
+asthma,Salbutamol Inhaler,2 puffs as needed,Relieves wheezing and breathlessness.
+asthma,Budesonide Inhaler,1 puff twice daily,Prevents asthma attacks.
+skin infection,Clotrimazole Cream,Apply twice daily,Antifungal cream for skin infections.
+skin infection,Mupirocin Ointment,Apply twice daily,Antibacterial ointment for minor skin infections.
+urinary infection,Nitrofurantoin,100mg twice daily for 5 days,Antibiotic for urinary tract infections.
+urinary infection,Cefixime,200mg twice daily,Effective for bacterial UTIs.
+tooth pain,Ibuprofen,400mg every 8 hours,Reduces dental pain and inflammation.
+tooth pain,Amoxicillin,500mg thrice daily for 5 days,Antibiotic for dental infections.
+eye infection,Ciprofloxacin Eye Drops,1 drop every 4 hours,Antibiotic for eye infections.
+eye redness,Naphazoline Eye Drops,1 drop twice daily,Relieves redness and irritation.
+ear pain,Ofloxacin Ear Drops,3 drops twice daily,Treats bacterial ear infections.
+ear wax,Carbamide Peroxide Drops,5 drops twice daily,Softens and removes ear wax.
+back pain,Aceclofenac,100mg twice daily,Relieves lower back pain and inflammation.
+joint pain,Naproxen,250mg twice daily,Reduces joint stiffness and swelling.
+anemia,Ferrous Sulfate,325mg once daily,Replenishes iron deficiency.
+vitamin deficiency,Multivitamin Tablet,1 tablet daily,Improves general health and immunity.
+anxiety,Alprazolam,0.25mg once daily at night,Reduces anxiety and promotes sleep.
+depression,Sertraline,50mg once daily,Used to treat depression and mood disorders.
+insomnia,Melatonin,3mg before bedtime,Helps improve sleep cycle.
